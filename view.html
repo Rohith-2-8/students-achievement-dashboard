@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Achievements</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .topbar {
+            margin-bottom: 15px;
+        }
+
+        .topbar button {
+            padding: 10px 14px;
+            border: none;
+            background: #007BFF;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #007BFF;
+            color: white;
+        }
+
+        button.action {
+            padding: 5px 8px;
+            margin: 2px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .approve { background: green; }
+        .reject { background: orange; }
+        .delete { background: red; }
+
+        h3 {
+            margin-top: 25px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <button onclick="location.href='dashboard.html'">Back to Dashboard</button>
+    </div>
+
+    <h2>View Achievements</h2>
+
+    <h3>Certificates</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>College ID</th>
+                <th>Personal ID</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="certificateBody"></tbody>
+    </table>
+
+    <h3>Projects</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Personal ID</th>
+                <th>Project Title</th>
+                <th>Description</th>
+                <th>Technology</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="projectBody"></tbody>
+    </table>
+
+    <script>
+        function loadCertificates() {
+            let data = JSON.parse(localStorage.getItem("certificates")) || [];
+            let profile = JSON.parse(localStorage.getItem("profile")) || {};
+            let table = document.getElementById("certificateBody");
+            table.innerHTML = "";
+
+            if (data.length === 0) {
+                table.innerHTML = `<tr><td colspan="6">No certificates uploaded yet</td></tr>`;
+                return;
+            }
+
+            data.forEach((cert, index) => {
+                // Status is stored by faculty (or defaults to "Pending")
+                let status = cert.status || "Pending";
+
+                // In *student* dashboard, only show Delete button
+                let actionButtons = `
+                    <button class="action delete" onclick="deleteCertificate(${index})">Delete</button>
+                `;
+
+                let personalId = profile.pid || cert.pid || "-";
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${cert.clgId || "-"}</td>
+                        <td>${personalId}</td>
+                        <td>${cert.title || "-"}</td>
+                        <td>${cert.desc || "-"}</td>
+                        <td>${status}</td>
+                        <td>${actionButtons}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadProjects() {
+            let data = JSON.parse(localStorage.getItem("projects")) || [];
+            let profile = JSON.parse(localStorage.getItem("profile")) || {};
+            let table = document.getElementById("projectBody");
+            table.innerHTML = "";
+
+            if (data.length === 0) {
+                table.innerHTML = `<tr><td colspan="6">No projects uploaded yet</td></tr>`;
+                return;
+            }
+
+            data.forEach((proj, index) => {
+                let status = proj.status || "Ongoing";
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${profile.pid || "-"}</td>
+                        <td>${proj.title || "-"}</td>
+                        <td>${proj.desc || "-"}</td>
+                        <td>${proj.tech || "-"}</td>
+                        <td>${status}</td>
+                        <td>
+                            <button class="action delete" onclick="deleteProject(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function approveCertificate(index) {
+            // This function is not used in student dashboard
+            // Only faculty page should call this
+            // Optional: leave this here or move it to faculty page
+        }
+
+        function rejectCertificate(index) {
+            // Same as above
+        }
+
+        function deleteCertificate(index) {
+            let data = JSON.parse(localStorage.getItem("certificates")) || [];
+            data.splice(index, 1);
+            localStorage.setItem("certificates", JSON.stringify(data));
+            loadCertificates();
+        }
+
+        function deleteProject(index) {
+            let data = JSON.parse(localStorage.getItem("projects")) || [];
+            data.splice(index, 1);
+            localStorage.setItem("projects", JSON.stringify(data));
+            loadProjects();
+        }
+
+        function loadAll() {
+            loadCertificates();
+            loadProjects();
+        }
+
+        loadAll();
+    </script>
+</body>
+</html>

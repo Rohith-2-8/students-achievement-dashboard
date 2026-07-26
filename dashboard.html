@@ -69,6 +69,10 @@
             padding: 15px 20px;
             background: white;
         }
+        .card-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -106,20 +110,29 @@
 
     <div class="main">
         <div class="card">
+            <div class="card-icon">🏆</div>
             <h3 class="stats" id="cert-count">0</h3>
             <p>Certificates</p>
         </div>
 
 
         <div class="card">
+            <div class="card-icon">📁</div>
             <h3 class="stats" id="proj-count">0</h3>
             <p>Projects</p>
         </div>
 
 
         <div class="card">
+            <div class="card-icon">💼</div>
             <h3 class="stats" id="intern-count">0</h3>
             <p>Internships</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📄</div>
+            <h3 class="stats" id="resume-count">0</h3>
+            <p>Resumes</p>
         </div>
     </div>
 
@@ -142,9 +155,11 @@
             let certificates = JSON.parse(localStorage.getItem('certificates')) || [];
             let projects = JSON.parse(localStorage.getItem('projects')) || [];
             let internships = JSON.parse(localStorage.getItem('internships')) || [];
+            let resumes = JSON.parse(localStorage.getItem('resumes')) || [];
             document.getElementById('cert-count').innerText = certificates.length;
             document.getElementById('proj-count').innerText = projects.length;
             document.getElementById('intern-count').innerText = internships.length;
+            document.getElementById('resume-count').innerText = resumes.length;
         }
 
 
@@ -169,4 +184,3 @@
     </script>
 </body>
 </html>
-
